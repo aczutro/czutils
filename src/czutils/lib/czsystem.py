@@ -33,7 +33,7 @@ def appName() -> str:
 #appName
 
 
-def isProperDir(directory: str|Path):
+def isProperDir(directory: str|Path) -> bool:
     """
     :param directory: path to a directory
 
@@ -42,7 +42,7 @@ def isProperDir(directory: str|Path):
     """
     directory = Path(directory)
     return directory.is_dir() and not directory.is_symlink()
-#_isProperDir
+#isProperDir
 
 
 def isHidden(path: str|Path) -> bool:

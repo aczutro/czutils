@@ -625,9 +625,12 @@ class Outliner:
         par = []
         previousEmpty = True
         mode = MODE_PAR
-        _addPar = lambda m : [ modeLambda[m](par),
-                               par.clear(),
-                               None ][-1] if par else None
+        def _addPar(m):
+            if par:
+                modeLambda[m](par)
+                par.clear()
+            #if
+        #_addPar
 
         for line in text.splitlines():
             if strip(line) == verbCmd:

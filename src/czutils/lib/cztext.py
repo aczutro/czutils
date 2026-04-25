@@ -19,7 +19,7 @@ import re
 _BLANKS = " \t\f\v\r\n"
 
 
-def paragraphy(text: str | list[str] | tuple[str]) -> list:
+def paragraphy(text: str | list[str]) -> list:
     """
     Splits text into paragraphs.  Detects paragraph breaks by searching for
     empty lines.  Does not produce empty paragraphs.  I.e., e.g., that
@@ -40,7 +40,7 @@ def paragraphy(text: str | list[str] | tuple[str]) -> list:
     if isinstance(text, str):
         return paragraphy(text.strip(_BLANKS).splitlines())
 
-    elif isinstance(text, list) or isinstance(text, tuple):
+    elif isinstance(text, list):
         ans = []
         N = len(text)
         begin = 0

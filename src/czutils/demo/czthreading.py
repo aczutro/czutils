@@ -16,6 +16,7 @@ from ..lib import czoutline, czthreading
 
 import random
 import time
+from typing import Optional
 
 
 class Ping(czthreading.Message):
@@ -41,7 +42,7 @@ class Player(czthreading.ReactiveThread):
         super().__init__(name, None)
         self.addMessageProcessor("Ping", self.processPing)
         self.addMessageProcessor("Pong", self.processPong)
-        self._otherPlayer = None
+        self._otherPlayer : Optional["Player"] = None
         self._OL = OL
     #__init__
 
@@ -50,12 +51,14 @@ class Player(czthreading.ReactiveThread):
     #setOtherPlayer
 
     def processPing(self, message: czthreading.Message):
+        assert self._otherPlayer is not None
         self._OL << message.msgType()
         time.sleep(random.random())
         self._otherPlayer.comm(Pong())
     #processPing
 
     def processPong(self, message: czthreading.Message):
+        assert self._otherPlayer is not None
         self._OL << message.msgType()
         time.sleep(random.random())
         self._otherPlayer.comm(Ping())
