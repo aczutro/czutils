@@ -64,74 +64,52 @@ provide a `--long-help` option which produces output similar to a manpage.
 
 ## Changelog
 
-### Version 1.0.0: first release
+### 1.0.0
 
-#### Non-breaking
+Initial release.
 
-* new modules **utils.czcode**, **utils.czlogging** and **utils.czutils**
-* new module **app.hide**
-* new application scripts **hide** and **uhide**
+* Modules `utils.czcode`, `utils.czlogging` and `utils.czsystem`.
+* Module `app.hide`, with the command-line applications `hide` and `uhide`.
 
-### Version 1.1.0
+### 1.1.0
 
-#### Non-breaking
+* New module `app.czmake`, with the command-line application `czmake`.
 
-* new module **app.czmake**
-* new application script **czmake**
+### 1.2.0
 
-### Version 1.2.0
+* New modules `utils.cziterable`, `utils.czstring` and `utils.cztime`.
+* New module `app.fill`, with the command-line application `fill`.
+* `czmake` now also reads from STDIN if no `-` is given.
 
-#### Non-breaking
+### 1.3.0
 
-* new modules **utils.cziterable**, **utils.czstring** and **utils.cztime**
-* new module **app.fill**
-* new application script **fill**
-* **czmake** now reads from STDIN also if no '-' is given.
+* New modules `utils.czoutline` and `utils.cztext`.
+* Removed module `utils.czstring`.
+* Removed module `app.fill`.  Its functionality moved to `utils.czoutline`, `utils.cztext` and
+  the new module `app.textformat`.
+* Renamed the command-line application `fill` to `textformat`, which can also format
+  documents written in `czoutline`'s mark-up.
+* New command-line application `czutils-demo`.
+* Improved the command-line parsing of `czmake` and `hide`.
 
-### Version 1.3.0
+### 1.4.0
 
-#### Breaking
+* Renamed `czlogging.LogLevel` to `czlogging.LoggingLevel` and `czlogging.LogChannel` to
+  `czlogging.LoggingChannel`.
+* New logging level `SILENT`.
+* Each `LoggingChannel` instance can now have its own logging level.
+* Logging messages can now be coloured.
+* New module `utils.czthreading`.
+* New function `czsystem.resolveAbsPath`.
+* Modules `czthreading` and `czsystem` now each have a module-wide logger, whose logging
+  level is set with the module's function `setLoggingOptions`.
+* New `czlogging` demo in `czutils-demo`.
 
-* module **utils.czstring** removed
-* module **app.fill** removed (functionality migrated to new modules
-  **utils.czoutline**, **utils.cztext** and **app.textformat**)
-* command-line application **fill** renamed to **textformat** (with extended
-  functionality)
+### 1.4.1
 
-#### Non-breaking
-
-* new modules **utils.czoutline** and **utils.cztext**
-* new command-line applications **textformat** and **czutils-demo**
-
-### Version 1.4.0
-
-#### Breaking
-
-* **czlogging.LogLevel** renamed to **czlogging.LoggingLevel**
-* **czlogging.LogChannel** renamed to **czlogging.LoggingChannel**
-
-#### Non-breaking
-
-* new logging level **SILENT**
-* now each LoggingChannel instance can have its own logging level
-* support for colour output in logging messages
-* new demo: **czlogging**
-* new module **utils.czthreading**
-* **czsystem**: new function **resolveAbsPath**
-* Modules **czthreading** and **czsystem** define a module-wide logger
-  (LoggingChannel instance), and provide function **setLoggingOptions** to
-  change the module's logging level.
-
-### Version 1.4.1
-
-#### Non-breaking
-
-* new module **czstrutils** with function **grep**
-* new functions **filenameSplit** and **isHidden** in module **czsystem**
-* new class **SystemCaller** in module **czsystem**
-
-### Version 1.5.0
-
-* Breaking: removed module **czlogging**.
-* New module **czuioutput**.
-* Breaking: Module **czsystem**: removed functions made redundant by **pathlib**.
+* New module `utils.czmath`.
+* New module `utils.czstrutils`, with the function `grep`.
+* New functions `filenameSplit` and `isHidden`, and new class `SystemCaller`, in module
+  `czsystem`.
+* `czoutline` and `textformat` now support ordered, unordered and dictionary lists.
+* Fixed the detection of `-` (read from STDIN) in `czmake`.
