@@ -18,6 +18,7 @@ from pathlib import Path
 from .clp import Args
 from ..lib import czsystem, czuioutput
 
+import os
 import shutil
 
 
@@ -98,12 +99,12 @@ def hideUnhide(args: Args,
                                      Path(".").resolve(),
                                      Path("..").resolve(),
                                      ):
-                fComplain(f"you don't want to operate on '{srcPath}'"
+                fComplain(f"you don't want to operate on '{src}'"
                           f"{'' if args.abort else ' -- skipping'}")
                 raise Breaker()
             #if
             if not srcPath.exists(follow_symlinks=False):
-                fComplain(f"'{srcPath}' doesn't exist")
+                fComplain(f"'{src}' doesn't exist")
                 raise Breaker()
             #if
 
@@ -128,10 +129,12 @@ def hideUnhide(args: Args,
             #if
 
             dstPath = srcPath.parent / newName
+            # the destination as the user would have typed it:
+            dst = os.path.join(os.path.dirname(src.rstrip(os.sep)), newName)
             if dstPath.exists(follow_symlinks=False) \
                     and (args.noOverwrite or czsystem.isProperDir(dstPath)):
-                skipping = "" if args.abort else f" -- skipping '{srcPath}'"
-                fComplain(f"destination '{dstPath}' already exists{skipping}")
+                skipping = "" if args.abort else f" -- skipping '{src}'"
+                fComplain(f"destination '{dst}' already exists{skipping}")
                 raise Breaker()
             #if
 
@@ -143,7 +146,7 @@ def hideUnhide(args: Args,
             fRename[int(czsystem.isProperDir(src))](srcPath, dstPath)
 
             if args.verbose:
-                print(f"'{srcPath}' -> '{srcPath.parent / dstPath.name}'")
+                print(f"'{src}' -> '{dst}'")
             #if
         except Breaker:
             if args.abort:
