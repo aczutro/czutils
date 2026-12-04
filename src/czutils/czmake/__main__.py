@@ -27,7 +27,7 @@ def main():
     Main routine for command-line app czmake.
     """
     logging.basicConfig(level=logging.CRITICAL)
-    uiout = czuioutput.OutputChannel()
+    uiout = czuioutput.CommandLineChannel()
 
     try:
         clp = CommandLineParser()

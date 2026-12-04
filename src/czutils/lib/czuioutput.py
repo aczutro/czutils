@@ -15,6 +15,8 @@
 import sys
 from typing import Any, Callable, TextIO
 
+from . import czsystem
+
 
 def _defaultInfoFormatter(obj: Any) -> str:
     return f"{obj}"
@@ -121,6 +123,25 @@ class DumbOutputChannel(OutputChannel):
     #info
 
 #DumbOutputChannel
+
+
+class CommandLineChannel(OutputChannel):
+    """
+    An OutputChannel for command-line programs whose messages follow the GNU
+    convention: errors as "PROGRAM: message", warnings as
+    "PROGRAM: warning: message", where PROGRAM is czsystem.appName().
+    Info messages are left unformatted.  The formatters can be replaced like
+    those of any OutputChannel.
+    """
+
+    def __init__(self) -> None:
+        super().__init__()
+        program = czsystem.appName()
+        self.warningFormatter = lambda obj: f"{program}: warning: {obj}"
+        self.errorFormatter = lambda obj: f"{program}: {obj}"
+    #__init__
+
+#CommandLineChannel
 
 
 ### aczutro ###################################################################

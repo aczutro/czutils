@@ -29,7 +29,7 @@ def _main(CLPcls):
     """
     logging.basicConfig(level=logging.CRITICAL)
 
-    uiout = czuioutput.OutputChannel()
+    uiout = czuioutput.CommandLineChannel()
 
     CLP = CLPcls()
     args = CLP.parseCommandLine()
@@ -66,7 +66,7 @@ def uhide():
 
 
 if __name__ == '__main__':
-    _uiout = czuioutput.OutputChannel()
+    _uiout = czuioutput.CommandLineChannel()
     _uiout.error("This file cannot be executed directly. "
                  "It provides two main routines: 'hide' and 'uhide'.")
     sys.exit(3)

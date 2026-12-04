@@ -28,7 +28,7 @@ def main():
     Main routine for command-line app 'textformat'.
     """
     logging.basicConfig(level=logging.CRITICAL)
-    uiout = czuioutput.OutputChannel()
+    uiout = czuioutput.CommandLineChannel()
 
     CLP = CommandLineParser()
     args = CLP.parseCommandLine()
