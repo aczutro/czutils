@@ -42,6 +42,9 @@ def _main(CLPcls):
                  )
     except ValueError as e:
         assert False, str(e)
+    except OSError as e:
+        uiout.error(e)
+        sys.exit(2)
     #except
 #_main
 
