@@ -20,6 +20,7 @@ from ..lib import czuioutput
 
 import pprint
 import logging
+import os
 import sys
 
 
@@ -39,9 +40,20 @@ def main():
                          args
                          )
               )
+        sys.stdout.flush()  # so that a broken pipe is raised here
     except ValueError as e:
         uiout.error(e)
         sys.exit(1)
+    except BrokenPipeError:
+        # nobody reads our output any more: end silently, like GNU filters.
+        # Redirect stdout to /dev/null so that Python's final flush at exit
+        # doesn't fail a second time.
+        devnull = os.open(os.devnull, os.O_WRONLY)
+        os.dup2(devnull, sys.stdout.fileno())
+        sys.exit(1)
+    except OSError as e:
+        uiout.error(e)
+        sys.exit(2)
     #except
 
     sys.exit(0)

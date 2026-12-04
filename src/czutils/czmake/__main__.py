@@ -37,6 +37,9 @@ def main():
     except CZMakeError as e:
         uiout.error(e)
         sys.exit(1)
+    except OSError as e:
+        uiout.error(e)
+        sys.exit(2)
     except KeyboardInterrupt:
         sys.exit(2)
     #except
