@@ -102,7 +102,7 @@ def hideUnhide(args: Args,
                           f"{'' if args.abort else ' -- skipping'}")
                 raise Breaker()
             #if
-            if not srcPath.exists():
+            if not srcPath.exists(follow_symlinks=False):
                 fComplain(f"'{srcPath}' doesn't exist")
                 raise Breaker()
             #if
