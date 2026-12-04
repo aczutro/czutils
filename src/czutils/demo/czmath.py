@@ -24,13 +24,13 @@ def demo():
     OL = czoutline.Outliner(h2Style=czoutline.Style.BOLD,
                             h3Style=czoutline.Style.BOLD
                             )
-    OL << """* czmath demo
+    OL.write("""* czmath demo
 
-          ** czmath.arabic2roman
+                ** czmath.arabic2roman
 
-          This function returns the roman numeral representation of an integer.
-          Here are the numbers 1 to 100:
-          """
+                This function returns the roman numeral representation of an integer.
+                Here are the numbers 1 to 100:
+                """)
     first = lambda _i: ("%d:" % _i).rjust(6)
     second = lambda _i, _w: czmath.arabic2roman(_i).ljust(_w)
 

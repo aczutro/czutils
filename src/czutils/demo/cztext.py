@@ -22,35 +22,35 @@ def demo():
     OL = czoutline.Outliner(h2Style=czoutline.Style.BOLD,
                             h3Style=czoutline.Style.BOLD)
 
-    OL << """* cztext demo
+    OL.write("""* cztext demo
 
-             Module 'cztext' provides functions to format text that will be
-             displayed on a purely text-based medium, like the
-             command line terminal or the text editor.
+                Module 'cztext' provides functions to format text that will be
+                displayed on a purely text-based medium, like the
+                command line terminal or the text editor.
 
-             ** cztext.colourise
+                ** cztext.colourise
 
-             This function takes a string and returns a copy of it with ANSI
-             escape codes that will make the text and its background have the
-             chosen colours when printed on ANSI-compliant
-             terminals.
-             """
+                This function takes a string and returns a copy of it with ANSI
+                escape codes that will make the text and its background have the
+                chosen colours when printed on ANSI-compliant
+                terminals.
+                """)
 
-    OL << """Three colour palettes are supported.
+    OL.write("""Three colour palettes are supported.
 
-             *** 16-colour palette
-             """
+                *** 16-colour palette
+                """)
     OL.verbatim(cztext.getPalette(cztext.Palette.COL16))
 
-    OL << "*** 256-colour palette"
+    OL.write("*** 256-colour palette")
     OL.verbatim(cztext.getPalette(cztext.Palette.COL256))
 
-    OL << "*** greyscale palette"
+    OL.write("*** greyscale palette")
     OL.verbatim(cztext.getPalette(cztext.Palette.GREYSCALE))
 
-    OL << """<<
-             In addition, this function can manipulate several font properties:
-             >>"""
+    OL.write("""<<
+                In addition, this function can manipulate several font properties:
+                >>""")
 
     OL.verbatim([ cztext.colourise("This is bold text.", bold=True),
                   cztext.colourise("This is slanted text.", italics=True),
@@ -72,31 +72,31 @@ def demo():
 paws one  after   the    other to get rid of the\tsleepy
                        feeling in their tips. \t"""
 
-    OL << """** cztext.align
+    OL.write("""** cztext.align
 
-             This function aligns text left, right or centre:
+                This function aligns text left, right or centre:
 
-             Take, for example, this input text:
+                Take, for example, this input text:
 
-             >>
-             """
+                >>
+                """)
     OL.verbatim(text)
 
-    OL << "*** aligned left"
+    OL.write("*** aligned left")
     OL.verbatim(cztext.align(text.splitlines(), 'l', collapseSpaces=True))
 
-    OL << "*** aligned right"
+    OL.write("*** aligned right")
     OL.verbatim(cztext.align(text.splitlines(), 'r', collapseSpaces=True))
 
-    OL << "*** centered"
+    OL.write("*** centered")
     OL.verbatim(cztext.align(text.splitlines(), 'c', collapseSpaces=True))
 
-    OL << """** cztext.fill
+    OL.write("""** cztext.fill
 
-             This function fills up all lines without exceeding a maximum line
-             width.  For example:
-             >>
-             """
+                This function fills up all lines without exceeding a maximum line
+                width.  For example:
+                >>
+                """)
 
     l = lambda _b, _f, _w : [ cztext.colourise(line.ljust(_w),
                                                background=_b,

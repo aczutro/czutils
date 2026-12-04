@@ -101,7 +101,7 @@ def textFormat(text: str, args: Args) -> str:
                                              else czoutline.Style.NORMAL
                                              ),
                                 )
-        OL << text
+        OL.write(text)
         return ans.getvalue()
 
     else:

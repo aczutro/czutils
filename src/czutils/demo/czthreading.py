@@ -52,14 +52,14 @@ class Player(czthreading.ReactiveThread):
 
     def processPing(self, message: czthreading.Message):
         assert self._otherPlayer is not None
-        self._OL << message.msgType()
+        self._OL.write(message.msgType())
         time.sleep(random.random())
         self._otherPlayer.comm(Pong())
     #processPing
 
     def processPong(self, message: czthreading.Message):
         assert self._otherPlayer is not None
-        self._OL << message.msgType()
+        self._OL.write(message.msgType())
         time.sleep(random.random())
         self._otherPlayer.comm(Ping())
     #processPong
@@ -80,12 +80,12 @@ def demo():
     p1.start()
     p2.start()
 
-    OL << "Sending a Peng message to ping player.  It won't like that."
+    OL.write("Sending a Peng message to ping player.  It won't like that.")
 
     p1.comm(Peng())
     time.sleep(1)
 
-    OL << "Sending a Ping message to ping player.  It will like that."
+    OL.write("Sending a Ping message to ping player.  It will like that.")
 
     p1.comm(Ping())
     time.sleep(5)
@@ -96,7 +96,7 @@ def demo():
     p1.wait()
     p2.wait()
 
-    OL << "Killed both players."
+    OL.write("Killed both players.")
 #demo
 
 

@@ -548,7 +548,7 @@ class Outliner:
     #di
 
 
-    def __lshift__(self, text: str):
+    def write(self, text: str):
         """
         This function takes a multi-line text and interprets certain patterns
         in it as commands.  Each command corresponds to one of the public
@@ -717,7 +717,7 @@ class Outliner:
         #for
 
         _addPar(mode)
-    #put
+    #write
 
 
     def _par(self, text):

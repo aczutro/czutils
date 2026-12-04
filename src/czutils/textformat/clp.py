@@ -29,37 +29,37 @@ _logger = logging.getLogger(__name__)
 
 def _printOutlineHelp():
     OL = czoutline.Outliner(lineWidth=min(70, os.get_terminal_size().columns))
-    OL << """* Outliner markup
+    OL.write("""* Outliner markup
     
-             Outliner markup is a simple markup language.
-               This help text was generated with Outliner
-             markup. 
+                Outliner markup is a simple markup language.
+                  This help text was generated with Outliner
+                markup. 
              
-             It supports the following elements:
+                It supports the following elements:
              
-             ** headings
+                ** headings
              
-             Lines starting with asterisks are formatted as headings.  Three
-             levels are supported:
-             >>  
+                Lines starting with asterisks are formatted as headings.  Three
+                levels are supported:
+                >>  
 ##
 * level-1 heading
 ** level-2 heading             
 *** level-3 heading
 ##             
-             ** paragraphs and indentation
+                ** paragraphs and indentation
 
-             Lines not starting with 1-3 asterisks are regarded as text lines
-             and formatted to fit the maximum line width.  Paragraph breaks are
-             marked by empty lines.
+                Lines not starting with 1-3 asterisks are regarded as text lines
+                and formatted to fit the maximum line width.  Paragraph breaks are
+                marked by empty lines.
                
-             Paragraphs are automatically indented to match the 
-             indentation level of the heading that precedes them.             
-             But the indentation level can also be incremented or decremented
-             "manually"
-             with a line containing only ">>" or "<<", respectively.
-             For example: 
-             >>
+                Paragraphs are automatically indented to match the 
+                indentation level of the heading that precedes them.             
+                But the indentation level can also be incremented or decremented
+                "manually"
+                with a line containing only ">>" or "<<", respectively.
+                For example: 
+                >>
 ##
 This produces a paragraph with indentation level n.
 >> 
@@ -67,42 +67,42 @@ This produces a new paragraph with indentation level n+1.
 <<
 This produces another paragraph with indentation level n.
 ##             
-             <<
-             A manually changed indentation level remains valid until the next
-             indentation or heading command.
+                <<
+                A manually changed indentation level remains valid until the next
+                indentation or heading command.
              
-             ** verbatim sections
+                ** verbatim sections
              
-             A line containing only "##" starts a verbatim section.  All lines
-             in a verbatim section are printed without any formatting, but they
-             are indented to match the document's indentation level.  Another
-             line containing only "##" ends the verbatim section.
+                A line containing only "##" starts a verbatim section.  All lines
+                in a verbatim section are printed without any formatting, but they
+                are indented to match the document's indentation level.  Another
+                line containing only "##" ends the verbatim section.
              
-             ** comments
+                ** comments
              
-             Lines starting with '#' can be processed like normal text or
-             regarded as comments (option -m).  If regarded as comments, they
-             may be printed (option -p) or suppressed.
+                Lines starting with '#' can be processed like normal text or
+                regarded as comments (option -m).  If regarded as comments, they
+                may be printed (option -p) or suppressed.
              
-             ** lists
+                ** lists
              
-             Lines starting with a single '-' or '+' are interpreted as items of a
-             bulleted list.
+                Lines starting with a single '-' or '+' are interpreted as items of a
+                bulleted list.
                           
-             Lines starting with "i." for an i >= 0 are interpreted
-             as items of a numbered list.  The i value of the first such item
-             determines the list's first number.  All subsequent items are
-             numbered automatically.
+                Lines starting with "i." for an i >= 0 are interpreted
+                as items of a numbered list.  The i value of the first such item
+                determines the list's first number.  All subsequent items are
+                numbered automatically.
 
-             Finally, if a line starting with '-' or '+' contains " :: ", a
-             dictionary list is created.  Each item in such a list is composed
-             of a key (everything before the " :: ") and a description of the
-             key (everything after the " :: ").
+                Finally, if a line starting with '-' or '+' contains " :: ", a
+                dictionary list is created.  Each item in such a list is composed
+                of a key (everything before the " :: ") and a description of the
+                key (everything after the " :: ").
              
-             For example, the following input:
+                For example, the following input:
              
-             >>
-             """
+                >>
+                """)
     text = """\
 1. first item
 1. A long item to show that list items are
@@ -142,10 +142,10 @@ paragraph mode when a list ends."""
 
     OL.verbatim(text)
 
-    OL << """<<
-             produces:"""
+    OL.write("""<<
+                produces:""")
 
-    OL << text
+    OL.write(text)
 
 #_printOutlineHelp
 
