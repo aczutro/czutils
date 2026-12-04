@@ -32,10 +32,13 @@ def _defaultErrorFormatter(obj: Any) -> str:
 
 
 class OutputChannel:
-    """"""
+    """
+    Writes messages for the user: info messages to stdout, warnings and errors
+    to stderr.  The channels and the formatters are public attributes and may
+    be replaced.
+    """
 
-    def __init__(self):
-        """"""
+    def __init__(self) -> None:
         self.infoChannel    : TextIO = sys.stdout
         self.warningChannel : TextIO = sys.stderr
         self.errorChannel   : TextIO = sys.stderr

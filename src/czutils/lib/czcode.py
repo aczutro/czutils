@@ -18,9 +18,8 @@ def autoStr(cls):
     Decorator: auto-generates __str__ method for the given class.
     """
     cls.__str__ = lambda self : \
-        "%s { %s }" \
-        % (type(self).__name__,
-           ", ".join("%s = %s" % dictEntry for dictEntry in vars(self).items()))
+        f"{type(self).__name__} {{ " \
+        f"{', '.join(f'{key} = {value}' for key, value in vars(self).items())} }}"
     return cls
 #autoStr
 

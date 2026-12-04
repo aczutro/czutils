@@ -17,12 +17,18 @@ import time
 
 
 class TimerType(enum.Enum):
+    """
+    What a Timer measures: wall-clock time or CPU time.
+    """
     WALLCLOCK = enum.auto()
     CPU = enum.auto()
 #TimerType
 
 
 class TimerResolution(enum.Enum):
+    """
+    The unit of a Timer's measurements: nanoseconds (int) or seconds (float).
+    """
     NS = enum.auto()
     S = enum.auto()
 #TimerResolution

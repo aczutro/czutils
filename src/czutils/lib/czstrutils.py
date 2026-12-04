@@ -12,10 +12,10 @@
 
 """String manipulation utilities."""
 
-from . import cztext
-
 import logging
 import re
+
+from . import cztext
 
 
 _logger = logging.getLogger(__name__)
@@ -36,7 +36,7 @@ def grep(pattern: str, text, ignoreCase=False, colour=False) -> list:
 
     :return: List of strings, where each string is a matching line.
     """
-    if type(text) is str:
+    if isinstance(text, str):
         return grep(pattern, text.split(sep='\n'), ignoreCase, colour)
     #if
 
@@ -48,10 +48,10 @@ def grep(pattern: str, text, ignoreCase=False, colour=False) -> list:
             match = matcher.search(line)
             if match is not None:
                 start, end = match.start(), match.end()
-                ans.append("%s%s%s"
-                           % (line[:start],
-                              cztext.colourise(line[start:end], cztext.Col16.RED, bold=True),
-                              line[end:]))
+                highlighted = cztext.colourise(line[start:end],
+                                               cztext.Col16.RED,
+                                               bold=True)
+                ans.append(f"{line[:start]}{highlighted}{line[end:]}")
             #if
         else:
             if matcher.search(line) is not None:

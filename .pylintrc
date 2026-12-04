@@ -1,0 +1,12 @@
+[MESSAGES CONTROL]
+disable=
+    invalid-name,
+    no-else-raise,
+    no-else-return,
+    no-else-break,
+    no-else-continue,
+    duplicate-code,
+    too-few-public-methods
+
+[DESIGN]
+max-attributes=14

@@ -59,7 +59,10 @@ def isHidden(path: str|Path) -> bool:
 
 
 class SystemCallError(Exception):
-    pass
+    """
+    Raised by SystemCaller.call when the sub-process fails.  The message is the
+    sub-process's stderr.
+    """
 #SystemCallError
 
 
@@ -79,29 +82,51 @@ class SystemCaller:
     #__init__
 
 
-    def stdout(self):
+    def stdout(self) -> str:
+        """
+        :return: the stdout of the last sub-process executed by call(), or ""
+                 if call() hasn't been called yet.
+        """
         return self._stdout
     #stdout
 
 
-    def stderr(self):
+    def stderr(self) -> str:
+        """
+        :return: the stderr of the last sub-process executed by call(), or ""
+                 if call() hasn't been called yet.
+        """
         return self._stderr
-    #stdout
+    #stderr
 
 
     def call(self, args: list) -> int:
-        P = subprocess.Popen(args, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
-        stdout, stderr = P.communicate()
+        """
+        Executes a sub-process and waits for it to finish.  Afterwards, its
+        output is available through stdout() and stderr().
+
+        :param args: the command line: the program, followed by its arguments.
+
+        :return: the sub-process's return code.
+
+        :raises SystemCallError: if the sub-process fails and this SystemCaller
+                                 was created with exceptionOnFailure=True.
+        """
+        with subprocess.Popen(args,
+                              stdout=subprocess.PIPE,
+                              stderr=subprocess.PIPE) as P:
+            stdout, stderr = P.communicate()
+        #with
         self._stdout = stdout.decode(errors="ignore")
         self._stderr = stderr.decode(errors="ignore")
         if P.returncode:
-            _logger.warning("'%s'" % " ".join(args), "returned", P.returncode)
+            _logger.warning("'%s' returned %d", " ".join(args), P.returncode)
             if self._doRaise:
                 raise SystemCallError(self._stderr)
             #if
         #if
         return P.returncode
-    #def
+    #call
 
 #SystemCaller
 

@@ -12,12 +12,12 @@
 
 """Base classes for asynchronous components that run in their own thread."""
 
-from .czcode import autoStr
-
 import logging
 import queue
 import threading
 from typing import Callable
+
+from .czcode import autoStr
 
 
 _logger = logging.getLogger(__name__)
@@ -46,7 +46,6 @@ class QuitMessage(Message):
     """
     Message that makes class ReactiveThread quit the message-receiving loop.
     """
-    pass
 #QuitMessage
 
 
@@ -55,9 +54,6 @@ class Thread:
     Base class for an asynchronous component.
     When start() is called, method threadCode()
     is executed in a separate thread.
-
-    This class uses the module's logger.  Set the logging level and whether to
-    use colour with setLoggingOptions(level, colour={True|False}).
     """
 
     def __init__(self, name: str):
@@ -69,7 +65,7 @@ class Thread:
         super().__init__()
         self._name = name
         self._running = False
-        self._thread = None
+        self._thread: threading.Thread | None = None
         self._lock = threading.Lock()
     #__init__
 
@@ -87,7 +83,6 @@ class Thread:
         DO override this method.  This is where the functionality that shall
         run in a separate thread is to be implemented.
         """
-        pass
     #threadCode
 
 
@@ -107,17 +102,17 @@ class Thread:
 
         If threadCode() is already running, does nothing.
         """
-        self._lock.acquire()
-        if self._running:
-            _logger.warning("thread", self._name, "already running")
-        else:
-            self._running = True
-            self._thread = threading.Thread(target = self._threadCode,
-                                            name = self._name,
-                                            daemon = True)
-            self._thread.start()
-        #else
-        self._lock.release()
+        with self._lock:
+            if self._running:
+                _logger.warning("thread '%s' already running", self._name)
+            else:
+                self._running = True
+                self._thread = threading.Thread(target = self._threadCode,
+                                                name = self._name,
+                                                daemon = True)
+                self._thread.start()
+            #else
+        #with
     #start
 
 
@@ -131,13 +126,13 @@ class Thread:
         threadCode is NOT running (because not started or already finished),
         returns immediately without blocking.
         """
-        self._lock.acquire()
-        if self._running and self._thread is not None:
-            self._running = False
-            self._thread.join()
-            self._thread = None
-        #if
-        self._lock.release()
+        with self._lock:
+            if self._running and self._thread is not None:
+                self._running = False
+                self._thread.join()
+                self._thread = None
+            #if
+        #with
     #stop
 
 
@@ -149,24 +144,24 @@ class Thread:
         threadCode is NOT running (because not started or already finished),
         returns immediately without blocking.
         """
-        self._lock.acquire()
-        if self._running and self._thread is not None:
-            self._thread.join()
-            self._thread = None
-        #if
-        self._lock.release()
+        with self._lock:
+            if self._running and self._thread is not None:
+                self._thread.join()
+                self._thread = None
+            #if
+        #with
     #wait
 
 
     def _threadCode(self):
         try:
-            _logger.info("starting thread '%s'" % self._name)
+            _logger.info("starting thread '%s'", self._name)
             self.threadCode()
             self._running = False
-            _logger.info("terminating thread '%s'" % self._name)
+            _logger.info("terminating thread '%s'", self._name)
         except Exception as e:
-            _logger.error("exception in thread '%s'" % self._name, e)
-            raise e
+            _logger.error("exception in thread '%s': %s", self._name, e)
+            raise
         #except
     #_threadCode
 
@@ -196,12 +191,9 @@ class ReactiveThread(Thread):
     addMessageProcessor in __init__, for example:
 
         self.addMessageProcessor("SomeMsgClass", self.processSomeMsgClass)
-
-    This class uses the module's logger.  Set the logging level and whether to
-    use colour with setLoggingOptions(level, colour={True|False}).
     """
 
-    def __init__(self, name: str, messageWaitingTime: float):
+    def __init__(self, name: str, messageWaitingTime: float | None):
         """
         Constructor.
 
@@ -219,8 +211,8 @@ class ReactiveThread(Thread):
         """
         super().__init__(name)
         self._messageWaitingTime = messageWaitingTime
-        self._messageProcessor = dict()
-        self._messages = queue.Queue()
+        self._messageProcessor: dict[str, Callable[[Message], None]] = {}
+        self._messages: queue.Queue[Message] = queue.Queue()
     #__init__
 
 
@@ -258,7 +250,6 @@ class ReactiveThread(Thread):
         Override this method to implement code that needs to be executed
         once BEFORE the message processing loop.
         """
-        pass
     #threadCodePre
 
 
@@ -267,7 +258,6 @@ class ReactiveThread(Thread):
         Override this method to implement code that needs to be executed
         once AFTER the message processing loop.
         """
-        pass
     #threadCodePost
 
 
@@ -282,18 +272,18 @@ class ReactiveThread(Thread):
                 message = self._messages.get(block = True,
                                              timeout = self._messageWaitingTime)
                 messageType = message.msgType()
-                _logger.info("%s: received message of type %s"
-                             % (self.name(), messageType))
+                _logger.info("%s: received message of type %s",
+                             self.name(), messageType)
                 if messageType == "QuitMessage":
-                    _logger.info("%s: received QuitMessage" % self.name())
+                    _logger.info("%s: received QuitMessage", self.name())
                     break
                 else:
                     try:
                         self._messageProcessor[messageType](message)
                     except KeyError:
                         _logger.warning(
-                            "%s: don't know what to do with messages of type %s"
-                            % (self.name(), messageType))
+                            "%s: don't know what to do with messages of type %s",
+                            self.name(), messageType)
                     #except
                 #else
             except queue.Empty:
