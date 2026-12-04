@@ -128,10 +128,16 @@ def hideUnhide(args: Args,
             #if
 
             dstPath = srcPath.parent / newName
-            if dstPath.exists() and (args.noOverwrite or czsystem.isProperDir(dstPath)):
+            if dstPath.exists(follow_symlinks=False) \
+                    and (args.noOverwrite or czsystem.isProperDir(dstPath)):
                 skipping = "" if args.abort else f" -- skipping '{srcPath}'"
                 fComplain(f"destination '{dstPath}' already exists{skipping}")
                 raise Breaker()
+            #if
+
+            if args.copy and dstPath.is_symlink():
+                # replace the link itself instead of copying through it
+                dstPath.unlink()
             #if
 
             fRename[int(czsystem.isProperDir(src))](srcPath, dstPath)
