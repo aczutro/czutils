@@ -1,0 +1,26 @@
+$ hide -c -v e
+--- exit
+0
+--- stdout
+'e' -> '.e'
+--- stderr
+--- tree
+f ..d: d\n
+f .c: c\n
+l .d -> a
+d .e
+f .e/ef: ee\n
+f .h: H\n
+d .i
+l .k -> nowhere
+f a: a\n
+f b: b\n
+d d
+d e
+f e/ef: ee\n
+l f -> a
+l g -> nowhere
+f h: h\n
+d i
+f k: k\n
+f x.: x\n

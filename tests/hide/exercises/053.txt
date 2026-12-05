@@ -1,0 +1,40 @@
+$ uhide --help
+--- exit
+0
+--- stdout
+usage: uhide [-h] [--version] [-c] [-s] [-a] [-o] [-v] FILE [FILE ...]
+
+Removes the prefix dot from the basename of each file/directory/symlink.
+
+positional arguments:
+  FILE        File/directory/symlink to "unhide".
+
+options:
+  -h, --help  show this help message and exit
+  --version   show program's version number and exit
+  -c          Instead of unhiding the file, make an unhidden copy of it.
+  -s          Be strict, i.e. unhide the file in any case, i.e. remove all
+              prefix dots from the file name. Otherwise, remove only one dot.
+  -a          Abort on first failure.
+  -o          Overwrite mode: if a file with the target name already exists,
+              overwrite it without warning. Does not apply to directories.
+  -v          Be verbose.
+--- stderr
+--- tree
+f ..d: d\n
+f .c: c\n
+l .d -> a
+f .h: H\n
+d .i
+l .k -> nowhere
+f a: a\n
+f b: b\n
+d d
+d e
+f e/ef: ee\n
+l f -> a
+l g -> nowhere
+f h: h\n
+d i
+f k: k\n
+f x.: x\n

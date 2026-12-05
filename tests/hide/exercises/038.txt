@@ -1,0 +1,41 @@
+$ hide --help
+--- exit
+0
+--- stdout
+usage: hide [-h] [--version] [-c] [-s] [-a] [-o] [-v] FILE [FILE ...]
+
+Prepends a dot to the basename of each file/directory/symlink.
+
+positional arguments:
+  FILE        File/directory/symlink to hide.
+
+options:
+  -h, --help  show this help message and exit
+  --version   show program's version number and exit
+  -c          Instead of hiding the file, make a hidden copy of it.
+  -s          Be strict, i.e. fail if the file is already hidden. Otherwise,
+              prepend a dot to the file's name in any case, i.e. the file name
+              may end up having multiple dots.
+  -a          Abort on first failure.
+  -o          Overwrite mode: if a file with the target name already exists,
+              overwrite it without warning. Does not apply to directories.
+  -v          Be verbose.
+--- stderr
+--- tree
+f ..d: d\n
+f .c: c\n
+l .d -> a
+f .h: H\n
+d .i
+l .k -> nowhere
+f a: a\n
+f b: b\n
+d d
+d e
+f e/ef: ee\n
+l f -> a
+l g -> nowhere
+f h: h\n
+d i
+f k: k\n
+f x.: x\n

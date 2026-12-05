@@ -1,0 +1,26 @@
+$ hide -s -v a .c b
+--- exit
+1
+--- stdout
+'a' -> '.a'
+'b' -> '.b'
+--- stderr
+hide: warning: '.c' is already hidden
+--- tree
+f ..d: d\n
+f .a: a\n
+f .b: b\n
+f .c: c\n
+l .d -> a
+f .h: H\n
+d .i
+l .k -> nowhere
+d d
+d e
+f e/ef: ee\n
+l f -> a
+l g -> nowhere
+f h: h\n
+d i
+f k: k\n
+f x.: x\n

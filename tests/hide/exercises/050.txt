@@ -1,0 +1,24 @@
+$ uhide -v ./.c
+--- exit
+0
+--- stdout
+'./.c' -> './c'
+--- stderr
+--- tree
+f ..d: d\n
+l .d -> a
+f .h: H\n
+d .i
+l .k -> nowhere
+f a: a\n
+f b: b\n
+f c: c\n
+d d
+d e
+f e/ef: ee\n
+l f -> a
+l g -> nowhere
+f h: h\n
+d i
+f k: k\n
+f x.: x\n

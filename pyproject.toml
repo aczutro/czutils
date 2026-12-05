@@ -21,6 +21,9 @@ license = "GPL-3.0-or-later"
 [tool.poetry.dependencies]
 python = "^3.12"
 
+[tool.poetry.group.dev.dependencies]
+coverage = "^7.18.0"
+
 [tool.poetry.scripts]
 czmake = "czutils.czmake:main"
 czutils-demo = "czutils.demo:main"
