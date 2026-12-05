@@ -114,7 +114,9 @@ def _hideOne(src: str,
     # the destination as the user would have typed it:
     dst = os.path.join(os.path.dirname(src.rstrip(os.sep)), newName)
     if dstPath.exists(follow_symlinks=False) \
-            and (args.noOverwrite or czsystem.isProperDir(dstPath)):
+            and (args.noOverwrite
+                 or czsystem.isProperDir(dstPath)
+                 or czsystem.isProperDir(srcPath)):
         skipping = "" if args.abort else f" -- skipping '{src}'"
         fComplain(f"destination '{dst}' already exists{skipping}")
         return False

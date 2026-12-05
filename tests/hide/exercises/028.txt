@@ -1,12 +1,13 @@
 $ hide -c -o d
 --- exit
-0
+1
 --- stdout
 --- stderr
+hide: warning: destination '.d' already exists -- skipping 'd'
 --- tree
 f ..d: d\n
 f .c: c\n
-d .d
+l .d -> a
 f .h: H\n
 d .i
 l .k -> nowhere
