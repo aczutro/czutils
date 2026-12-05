@@ -166,14 +166,9 @@ def hideUnhide(args: Args,
     :return: 0 on success, 1 on fail.  Fail means that at least one rename/copy
              operation has failed.
 
-    :raises: ValueError
     :raises: hideUnhide does NOT catch exceptions raised by OS-interacting
              functions like shutil.copy2, shutil.copytree or os.replace.
     """
-    if args.hide is None:
-        raise ValueError("'args.hide' must not be None")
-    #if
-
     if args.abort:
         fComplain = uiChannel.error
     else:

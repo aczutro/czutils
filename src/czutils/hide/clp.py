@@ -39,8 +39,11 @@ class CommandLineParser:
     Base class for command line parsing.
     """
 
-    def __init__(self):
-        self.hideMode = None
+    def __init__(self, bHide: bool):
+        """
+        :param bHide: If true, parses for 'hide'; if false, for 'uhide'.
+        """
+        self.bHide = bHide
         self.appDescription = ""
         self.helpArgs = ""
         self.helpCopy = ""
@@ -98,7 +101,7 @@ class CommandLineParser:
                        )
 
         container = P.parse_args()
-        setattr(container, "hide", self.hideMode)
+        setattr(container, "hide", self.bHide)
 
         _logger.info(container)
 
@@ -113,8 +116,7 @@ class CLPHide(CommandLineParser):
     Command line parser for mainHide(...).
     """
     def __init__(self):
-        super().__init__()
-        self.hideMode = True
+        super().__init__(bHide=True)
         self.appDescription = ("Prepends a dot to the basename of each " 
                                "file/directory/symlink."
                                )
@@ -133,8 +135,7 @@ class CLPUhide(CommandLineParser):
     Command line parser for mainUhide(...).
     """
     def __init__(self):
-        super().__init__()
-        self.hideMode = False
+        super().__init__(bHide=False)
         self.appDescription = ("Removes the prefix dot from the basename of each " 
                                "file/directory/symlink."
                                )

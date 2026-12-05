@@ -40,8 +40,6 @@ def _main(CLPcls):
                             uiChannel=uiout,
                             )
                  )
-    except ValueError as e:
-        assert False, str(e)
     except OSError as e:
         uiout.error(e)
         sys.exit(2)
