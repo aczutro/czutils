@@ -131,10 +131,10 @@ threshold.
 ### hide
 
 Tests the applications `hide` and `uhide`.  The fixture (`hide/fixture.sh`) always
-consists of the same 17 entries:
+consists of the same 19 entries:
 
 ```
-..d  .c  .d -> a  .h  .i/  .k -> nowhere  a  b  d/  e/  e/ef  f -> a  g -> nowhere  h  i/  k  x.
+..d  .c  .d -> a  .h  .i/  .k -> nowhere  a  b  d/  e/  e/ef  f -> a  g -> nowhere  h  i/  k  r/  r/x  x.
 ```
 
 | Entries          | Purpose                                                       |
@@ -149,3 +149,8 @@ consists of the same 17 entries:
 | `i/`, `.i/`      | A directory whose hidden name exists as a directory.          |
 | `k`, `.k -> nowhere` | A file whose hidden name is a dangling symlink.           |
 | `d/`, `.d -> a`  | A directory whose hidden name is a symlink to a file.         |
+| `r/`, `r/x`      | A read-only directory with a file: renaming or copying inside it fails with an OS error. |
+
+Because of the read-only directory, the tests must run as a normal user: for root,
+`chmod` doesn't protect anything, and the exercises that expect an OS error fail.
+The runner makes all directories writable again before deleting a fixture.

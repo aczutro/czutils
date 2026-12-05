@@ -20,4 +20,6 @@ l f -> a
 l g -> nowhere
 f h: h\n
 d i
+d r
+f r/x: r\n
 f x.: x\n

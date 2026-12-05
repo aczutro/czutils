@@ -131,6 +131,22 @@ def _tree(root: Path) -> list[str]:
 #_tree
 
 
+def _makeWritable(root: Path) -> None:
+    """
+    Gives the owner full access to every directory under root (not following
+    symlinks), so that a fixture with read-only directories can be deleted.
+    """
+    for dirPath, dirNames, _ in os.walk(root):
+        for name in dirNames:
+            path = Path(dirPath) / name
+            if not path.is_symlink():
+                path.chmod(0o700)
+            #if
+        #for
+    #for
+#_makeWritable
+
+
 def _command(exercise: Path) -> str | None:
     """
     :return: the command line on the exercise file's first line "$ COMMAND",
@@ -168,6 +184,7 @@ def _runExercise(targetDir: Path, command: str, env: dict[str, str]) -> str:
                 + _section("stderr", P.stderr) \
                 + ["--- tree"] \
                 + _tree(root)
+        _makeWritable(root)
     #with
     return "\n".join(lines) + "\n"
 #_runExercise

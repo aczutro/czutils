@@ -1,0 +1,26 @@
+$ hide r/x
+--- exit
+2
+--- stdout
+--- stderr
+hide: [Errno 13] Permission denied: 'r/x' -> 'r/.x'
+--- tree
+f ..d: d\n
+f .c: c\n
+l .d -> a
+f .h: H\n
+d .i
+l .k -> nowhere
+f a: a\n
+f b: b\n
+d d
+d e
+f e/ef: ee\n
+l f -> a
+l g -> nowhere
+f h: h\n
+d i
+f k: k\n
+d r
+f r/x: r\n
+f x.: x\n

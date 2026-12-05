@@ -21,4 +21,6 @@ l f -> a
 f h: h\n
 d i
 f k: k\n
+d r
+f r/x: r\n
 f x.: x\n

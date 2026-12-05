@@ -43,4 +43,9 @@ ln -s nowhere .k
 mkdir d
 ln -s a .d
 
+# a read-only directory: renaming or copying inside it fails with an OS error
+mkdir r
+echo r > r/x
+chmod 555 r
+
 ### aczutro ###################################################################
