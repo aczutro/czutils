@@ -53,7 +53,7 @@ class CommandLineParser:
     # __init__
 
 
-    def parseCommandLine(self) -> argparse.Namespace:
+    def parseCommandLine(self) -> Args:
         """
         Parses command line.
 

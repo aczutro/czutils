@@ -13,6 +13,7 @@
 """
 Function to hide and "unhide" files.
 """
+from collections.abc import Callable
 from pathlib import Path
 
 from .clp import Args
@@ -22,12 +23,115 @@ import os
 import shutil
 
 
-class Breaker(Exception):
+def _newName(filename: str, bHide: bool, bStrict: bool) -> str | None:
     """
-    Raised to jump out of deep loops.
+    Works out the hidden or "unhidden" version of a file name.
+
+    :param filename: A file name without directory part.
+    :param bHide:    If true, hides the name.  If false, unhides it.
+    :param bStrict:  As args.strict in hideUnhide.
+
+    :return: The new name, or None if the name is already hidden (in hide mode)
+             or not hidden (in unhide mode).
     """
-    pass
-#Breaker
+    if bHide:
+        if filename[0] != '.' or not bStrict:
+            return f".{filename}"
+        #if
+    else:
+        if filename[0] == '.':
+            if bStrict:
+                return filename.strip('.')
+            else:
+                return filename[1:]
+            #else
+        #if
+    #else
+    return None
+#_newName
+
+
+def _transfer(srcPath: Path, dstPath: Path, bCopy: bool) -> None:
+    """
+    Renames srcPath to dstPath, or copies it if bCopy is true.  Symlinks are
+    copied as symlinks, also inside directories.
+
+    :raises: OSError (incl. shutil.Error)
+    """
+    if not bCopy:
+        srcPath.replace(dstPath)
+    elif czsystem.isProperDir(srcPath):
+        shutil.copytree(srcPath, dstPath,
+                        symlinks=True,
+                        ignore_dangling_symlinks=True,
+                        )
+    else:
+        shutil.copy2(srcPath, dstPath,
+                     follow_symlinks=False,
+                     )
+    #else
+#_transfer
+
+
+def _hideOne(src: str,
+             args: Args,
+             fComplain: Callable[[object], None],
+             ) -> bool:
+    """
+    Hides or "unhides" one file, directory or symlink.
+
+    :param src:       The path as typed by the user.
+    :param args:      As in hideUnhide; args.files is ignored.
+    :param fComplain: Prints the reason when src is skipped.
+
+    :return: True on success, False if src was skipped.
+
+    :raises: OSError (incl. shutil.Error)
+    """
+    srcPath = Path(src)
+
+    if srcPath.resolve() in (Path("/"),
+                             Path(".").resolve(),
+                             Path("..").resolve(),
+                             ):
+        fComplain(f"you don't want to operate on '{src}'"
+                  f"{'' if args.abort else ' -- skipping'}")
+        return False
+    #if
+    if not srcPath.exists(follow_symlinks=False):
+        fComplain(f"'{src}' doesn't exist")
+        return False
+    #if
+
+    oNewName = _newName(srcPath.name, args.hide, args.strict)
+    if oNewName is None:
+        fComplain(f"'{src}' is {'already' if args.hide else 'not'} hidden")
+        return False
+    #if
+    newName = oNewName
+
+    dstPath = srcPath.parent / newName
+    # the destination as the user would have typed it:
+    dst = os.path.join(os.path.dirname(src.rstrip(os.sep)), newName)
+    if dstPath.exists(follow_symlinks=False) \
+            and (args.noOverwrite or czsystem.isProperDir(dstPath)):
+        skipping = "" if args.abort else f" -- skipping '{src}'"
+        fComplain(f"destination '{dst}' already exists{skipping}")
+        return False
+    #if
+
+    if args.copy and dstPath.is_symlink():
+        # replace the link itself instead of copying through it
+        dstPath.unlink()
+    #if
+
+    _transfer(srcPath, dstPath, args.copy)
+
+    if args.verbose:
+        print(f"'{src}' -> '{dst}'")
+    #if
+    return True
+#_hideOne
 
 
 def hideUnhide(args: Args,
@@ -74,87 +178,14 @@ def hideUnhide(args: Args,
         fComplain = uiChannel.warning
     #else
 
-    if args.copy:
-        fRename = (lambda _src, _dst: shutil.copy2(_src, _dst,
-                                                   follow_symlinks=False,
-                                                   ),
-                   lambda _src, _dst: shutil.copytree(_src, _dst,
-                                                      symlinks=True,
-                                                      ignore_dangling_symlinks=True,
-                                                      )
-                   )
-    else:
-        fRename = (lambda _src, _dst: _src.replace(_dst),
-                   lambda _src, _dst: _src.replace(_dst),
-                   )
-    #else
-
     exitCode = 0
-
     for src in args.files:
-        srcPath = Path(src)
-
-        try:
-            if srcPath.resolve() in (Path("/"),
-                                     Path(".").resolve(),
-                                     Path("..").resolve(),
-                                     ):
-                fComplain(f"you don't want to operate on '{src}'"
-                          f"{'' if args.abort else ' -- skipping'}")
-                raise Breaker()
-            #if
-            if not srcPath.exists(follow_symlinks=False):
-                fComplain(f"'{src}' doesn't exist")
-                raise Breaker()
-            #if
-
-            filename = srcPath.name
-            newName = None
-            if args.hide:
-                if filename[0] != '.' or not args.strict:
-                    newName = f".{filename}"
-                #if
-            else:
-                if filename[0] == '.':
-                    if args.strict:
-                        newName = filename.strip('.')
-                    else:
-                        newName = filename[1:]
-                    #else
-                #if
-            #else
-            if newName is None:
-                fComplain(f"'{src}' is {'already' if args.hide else 'not'} hidden")
-                raise Breaker()
-            #if
-
-            dstPath = srcPath.parent / newName
-            # the destination as the user would have typed it:
-            dst = os.path.join(os.path.dirname(src.rstrip(os.sep)), newName)
-            if dstPath.exists(follow_symlinks=False) \
-                    and (args.noOverwrite or czsystem.isProperDir(dstPath)):
-                skipping = "" if args.abort else f" -- skipping '{src}'"
-                fComplain(f"destination '{dst}' already exists{skipping}")
-                raise Breaker()
-            #if
-
-            if args.copy and dstPath.is_symlink():
-                # replace the link itself instead of copying through it
-                dstPath.unlink()
-            #if
-
-            fRename[int(czsystem.isProperDir(src))](srcPath, dstPath)
-
-            if args.verbose:
-                print(f"'{src}' -> '{dst}'")
-            #if
-        except Breaker:
+        if not _hideOne(src, args, fComplain):
             if args.abort:
                 return 1
-            else:
-                exitCode = 1
-            #else
-        #except
+            #if
+            exitCode = 1
+        #if
     #for
 
     return exitCode
