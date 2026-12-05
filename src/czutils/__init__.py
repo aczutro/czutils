@@ -14,15 +14,11 @@
 A "universal" Python library and a collection of useful command line utilities.
 """
 
-import importlib.metadata
+from .lib import czsystem
 
 
-try:
-    __project__ = __package__
-    __version__ = importlib.metadata.version(__package__ or __name__)
-except importlib.metadata.PackageNotFoundError:
-    __version__ = "0.0.0"
-#except
+__project__ = __package__ or __name__
+__version__ = czsystem.packageVersion(__file__)
 
 __author__ = "Alexander Czutro <github@czutro.ch>"
 

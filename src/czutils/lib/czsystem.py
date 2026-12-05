@@ -12,9 +12,12 @@
 
 """Help functions related to the (operating) system."""
 
+import importlib.metadata
 import logging
+import re
 import subprocess
 import sys
+import tomllib
 from pathlib import Path
 
 
@@ -31,6 +34,52 @@ def appName() -> str:
         return ""
     #else
 #appName
+
+
+def _normalised(project: str) -> str:
+    """
+    :return: project's name normalised as by PEP 503, so that e.g. "foo-bar",
+             "foo_bar" and "Foo.Bar" compare equal.
+    """
+    return re.sub(r"[-_.]+", "-", project).lower()
+#_normalised
+
+
+def packageVersion(initFile: str|Path) -> str:
+    """
+    Works out the version of the running code of a project with the layout
+    PROJECT/pyproject.toml, PROJECT/src/PACKAGE/__init__.py, where PACKAGE is
+    the project's name (with '_' for '-').
+
+    :param initFile: The __init__.py of the calling project's top-level
+                     package, i.e. its __file__.
+
+    :return: When running from the source tree (pyproject.toml two levels above
+             initFile's directory, with the project's [tool.poetry] name), the
+             [tool.poetry] version in pyproject.toml followed by " (src)",
+             e.g. "1.4.1 (src)": the source may differ from the release of the
+             same number if the version hasn't been bumped yet.  Otherwise the
+             version of the installed package.  "0.0.0" if neither is
+             available.
+    """
+    packageDir = Path(initFile).resolve().parent
+    project = packageDir.name
+    pyproject = packageDir.parents[1] / "pyproject.toml"
+    if pyproject.is_file():
+        with pyproject.open("rb") as f:
+            poetry = tomllib.load(f).get("tool", {}).get("poetry", {})
+        #with
+        if _normalised(str(poetry.get("name", ""))) == _normalised(project) \
+                and "version" in poetry:
+            return f"{poetry['version']} (src)"
+        #if
+    #if
+    try:
+        return importlib.metadata.version(project)
+    except importlib.metadata.PackageNotFoundError:
+        return "0.0.0"
+    #except
+#packageVersion
 
 
 def isProperDir(directory: str|Path) -> bool:
