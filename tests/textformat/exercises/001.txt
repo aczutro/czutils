@@ -1,0 +1,8 @@
+$ bash -c 'textformat -f < input'
+--- exit
+0
+--- stdout
+A 20-year-old works off-camera - a 3-day job
+--- stderr
+--- tree
+f input: A 20-year-\nold works\noff-\ncamera -\na 3-\nday job\n
