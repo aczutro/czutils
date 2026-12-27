@@ -19,11 +19,26 @@ import re
 _BLANKS = " \t\f\v\r\n"
 
 
+def _joinLines(lines: list[str]) -> str:
+    """Join the lines of a non-empty paragraph, preserving hyphenated words."""
+    parts = [lines[0]]
+    for previous, line in itertools.pairwise(lines):
+        if not (len(previous) >= 2 and previous.endswith('-')
+                and previous[-2].isalnum()):
+            parts.append(' ')
+        #if
+        parts.append(line)
+    #for
+    return ''.join(parts)
+#_joinLines
+
+
 def paragraphy(text: str | list[str]) -> list:
     """
     Splits text into paragraphs.  Detects paragraph breaks by searching for
     empty lines.  Does not produce empty paragraphs.  I.e., e.g., that
-    "a\n\n\n\nb" becomes ["a", "b"].
+    "a\n\n\n\nb" becomes ["a", "b"].  Lines are joined with a space unless
+    the previous line ends in a letter or digit followed by a hyphen.
 
     :param text: May be a single string or a list of strings.  If the latter,
                  'paragraphy' assumes that each string in the list is a line
@@ -48,13 +63,13 @@ def paragraphy(text: str | list[str]) -> list:
             text[i] = text[i].strip(_BLANKS)
             if not text[i]:
                 if i != begin:
-                    ans.append(' '.join(text[begin:i]))
+                    ans.append(_joinLines(text[begin:i]))
                 #if
                 begin = i + 1
             #if
         #for
         if N != begin:
-            ans.append(' '.join(text[begin:N]))
+            ans.append(_joinLines(text[begin:N]))
         #if
         return ans
 
