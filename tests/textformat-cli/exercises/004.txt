@@ -1,0 +1,10 @@
+$ textformat -f -p
+--- exit
+2
+--- stdout
+--- stderr
+usage: textformat [-h] [--version]
+                  [-a | -F LINE_WIDTH | -f | -O LINE_WIDTH | -o]
+                  [-l | -r | -c] [-H] [-m] [-p] [-w LEVEL_WIDTH] [-b]
+textformat: error: argument -p: not allowed with argument -f
+--- tree
