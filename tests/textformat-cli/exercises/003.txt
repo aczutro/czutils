@@ -1,0 +1,12 @@
+$ bash -c 'printf "* head\n# note\nhello\n" | textformat -o -b -p -w 2'
+--- exit
+0
+--- stdout
+
+HEAD
+# note
+
+  hello
+
+--- stderr
+--- tree

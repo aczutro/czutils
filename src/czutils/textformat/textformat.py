@@ -14,100 +14,91 @@
 Command-line application to format text in a variety of ways.
 """
 
-from .clp import Args
+import io
+from dataclasses import dataclass
+from typing import Literal
+
 from ..lib import czoutline, cztext
 
-import io
+
+type Alignment = Literal["l", "r", "c"]
 
 
-def textFormat(text: str, args: Args) -> str:
+@dataclass(frozen=True)
+class AlignConfig:
+    """Align lines to the left, right or centre, preserving line breaks."""
+    align: Alignment = "l"
+#AlignConfig
+
+
+@dataclass(frozen=True)
+class FillConfig:
+    """Wrap and align text, preserving paragraph breaks."""
+    lineWidth: int
+    align: Alignment = "l"
+#FillConfig
+
+
+@dataclass(frozen=True)
+class OutlineConfig:
+    """Format Outliner markup with the given indentation and styles."""
+    lineWidth: int
+    lvlWidth: int = 4
+    processComments: bool = False
+    printComments: bool = False
+    boldHeadings: bool = True
+#OutlineConfig
+
+
+def textFormat(text: str, config: AlignConfig | FillConfig | OutlineConfig) -> str:
     """
-    Reformats given text and returns it as a string.
+    Format text according to the selected mode.
 
-    :param text: input text.
-
-
-    :param args: Contains the following attributes:
-
-                 action:          'a', 'f' or 'o'
-                                  If 'a', only aligns lines, preserving original
-                                  line breaks.
-                                  If 'f', fills lines, preserving paragraph
-                                  breaks, and aligns them.
-                                  If 'o', interprets input text as
-                                  czoutline.Outliner markup and formats it
-                                  accordingly.
-
-                 align:           'l' (left), 'r' (right) or 'c' (right).
-                                  Ignored if 'action' is 'o'.
-
-                 lineWidth:       Maximum line width.  Must be > 9.
-                                  Ignored if 'action' is 'a'.
-
-                 lvlWidth:        Number of spaces per indentation level. Must be
-                                  >= 0.  Ignored if 'action' is not 'o'.
-
-                 processComments: If True, lines starting with '#' are regarded as
-                                  comments.  Ignored if 'action' is not 'o'.
-
-                 printComments:   If True, comments are included in the output (as
-                                  comments).  Ignored if 'action' is not 'o'.
-
-                 boldHeadings:    If True, uses bold styles for headings.
-                                  Ignored if 'action' is not 'o'.
-
-    :returns: a single string containing the formatted text
-
-    :raises: ValueError
+    :param text: Input text.
+    :param config: Settings for alignment, paragraph filling or Outliner markup.
+    :returns: The formatted text.
+    :raises: ValueError for an unknown configuration.
     """
-    if args.action == 'a':
-        lines = text.splitlines()
-        return '\n'.join(cztext.align(lines, args.align, collapseSpaces=True))
+    match config:
+        case AlignConfig():
+            lines = text.splitlines()
+            return '\n'.join(cztext.align(lines, config.align, collapseSpaces=True))
 
-    elif args.action == 'f':
-        ans = []
-        for par in cztext.paragraphy(text):
-            ans.extend(cztext.fill(par, lineWidth=args.lineWidth))
-            ans.append("")
-        #for
-        if ans and ans[-1] == "":
-            ans.pop(-1)
-        #if
-        return '\n'.join(cztext.align(ans, args.align,
-                                      tabWidth=0,  # fill already handled tabs
-                                      collapseSpaces=False  # wrap already handled space clusters
-                                      ))
-    elif args.action == 'o':
-        ans = io.StringIO()
-        OL = czoutline.Outliner(stream=ans,
-                                lineWidth=args.lineWidth,
-                                lvlWidth=args.lvlWidth,
-                                processComments=args.processComments,
-                                printComments=args.printComments,
-                                h1Style=(czoutline.Style.BOLD_YELLING
-                                         if args.boldHeadings
-                                         else czoutline.Style.YELLING
-                                         ),
-                                h2Style=(czoutline.Style.BOLD_TITLE
-                                         if args.boldHeadings
-                                         else czoutline.Style.TITLE
-                                         ),
-                                h3Style=(czoutline.Style.BOLD_TITLE
-                                         if args.boldHeadings
-                                         else czoutline.Style.TITLE
-                                         ),
-                                bulletStyle=(czoutline.Style.BOLD
-                                             if args.boldHeadings
-                                             else czoutline.Style.NORMAL
-                                             ),
-                                )
-        OL.write(text)
-        return ans.getvalue()
+        case FillConfig():
+            lines = []
+            for par in cztext.paragraphy(text):
+                lines.extend(cztext.fill(par, lineWidth=config.lineWidth))
+                lines.append("")
+            #for
+            if lines:
+                lines.pop()
+            #if
+            return '\n'.join(cztext.align(lines, config.align,
+                                          tabWidth=0,  # fill already handled tabs
+                                          collapseSpaces=False,
+                                          ))
 
-    else:
-        raise ValueError("'args.action' must be 'f' or 'p'")
-    #else
+        case OutlineConfig():
+            stream = io.StringIO()
+            style = czoutline.Style
+            title = style.BOLD_TITLE if config.boldHeadings else style.TITLE
+            OL = czoutline.Outliner(stream=stream,
+                                    lineWidth=config.lineWidth,
+                                    lvlWidth=config.lvlWidth,
+                                    processComments=config.processComments,
+                                    printComments=config.printComments,
+                                    h1Style=(style.BOLD_YELLING if config.boldHeadings
+                                             else style.YELLING),
+                                    h2Style=title,
+                                    h3Style=title,
+                                    bulletStyle=style.BOLD if config.boldHeadings else style.NORMAL,
+                                    )
+            OL.write(text)
+            return stream.getvalue()
 
+        case _:
+            raise ValueError("Expected AlignConfig, FillConfig or OutlineConfig")
+    #match
 #textFormat
 
 

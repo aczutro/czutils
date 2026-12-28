@@ -1,0 +1,7 @@
+$ bash -o pipefail -c 'textformat --o-help | grep -o "Outliner markup is a simple markup language[.]"'
+--- exit
+0
+--- stdout
+Outliner markup is a simple markup language.
+--- stderr
+--- tree

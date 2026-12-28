@@ -1,0 +1,8 @@
+$ bash -c 'printf "a\nabc\n" | textformat -r'
+--- exit
+0
+--- stdout
+  a
+abc
+--- stderr
+--- tree
