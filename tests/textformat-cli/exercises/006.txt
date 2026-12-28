@@ -1,0 +1,7 @@
+$ bash -o pipefail -c 'COLUMNS=20 textformat -H | grep -o "This produces a paragraph with indentation level n[.]"'
+--- exit
+0
+--- stdout
+This produces a paragraph with indentation level n.
+--- stderr
+--- tree
