@@ -1,0 +1,8 @@
+$ bash -c 'printf "one two three\nfour\n" | textformat -F 10 -r'
+--- exit
+0
+--- stdout
+   one two
+three four
+--- stderr
+--- tree
