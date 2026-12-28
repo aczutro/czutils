@@ -13,22 +13,23 @@
 """
 Command line parser for 'textformat'.
 """
+import argparse
+import logging
+import shutil
+import sys
+
 from .. import __project__, __version__
 from ..lib import czoutline
-
-import argparse
-from dataclasses import dataclass
-import logging
-import os
-import sys
-from typing import Literal, Optional
+from .textformat import AlignConfig, Alignment, FillConfig, OutlineConfig
 
 
 _logger = logging.getLogger(__name__)
 
 
 def _printOutlineHelp():
-    OL = czoutline.Outliner(lineWidth=min(70, os.get_terminal_size().columns))
+    # The nested list example needs 16 columns of indentation and 10 for text.
+    width = max(26, min(70, shutil.get_terminal_size().columns))
+    OL = czoutline.Outliner(lineWidth=width)
     OL.write("""* Outliner markup
     
                 Outliner markup is a simple markup language.
@@ -150,19 +151,8 @@ paragraph mode when a list ends."""
 #_printOutlineHelp
 
 
-@dataclass
-class Args:
-    action:          Literal["a", "f", "o"]
-    align:           Optional[Literal["l", "r", "c"]] = None
-    lineWidth:       Optional[int]                    = None
-    lvlWidth:        Optional[int]                    = None
-    processComments: Optional[bool]                   = None
-    printComments:   Optional[bool]                   = None
-    boldHeadings:    Optional[bool]                   = None
-#Args
-
-
 class CommandLineParser:
+    """Parse textformat's options into a configuration for one mode."""
 
     def __init__(self):
         self.appDescription = "Formats text for display on the screen. " \
@@ -170,18 +160,7 @@ class CommandLineParser:
     #__init__
 
 
-    def parseCommandLine(self) -> Args:
-        """
-        Returns an Args object with the following attributes:
-
-          - action:          'a', 'f' or 'o'
-          - align:           'l', 'r' or 'c' (only if action is 'a' or 'f')
-          - lineWidth:       int (only if action is 'f' or 'o')
-          - lvlWidth:        int (only if action is 'o')
-          - processComments: bool (only if action is 'o')
-          - printComments:   bool (only if action is 'o')
-          - boldHeadings:    bool (only if action is 'o')
-        """
+    def _buildParser(self) -> argparse.ArgumentParser:
         P = argparse.ArgumentParser(description=self.appDescription,
                                     add_help=True)
         P.add_argument("--version",
@@ -274,73 +253,62 @@ class CommandLineParser:
                              "Without this flag, ANSI codes are used to print "
                              "bold headings."
                         )
-        container = P.parse_args()
-        _logger.info(container)
+        return P
+    #_buildParser
 
-        if container.ohelp:
+
+    def parseCommandLine(self) -> AlignConfig | FillConfig | OutlineConfig:
+        """Return the settings for the selected formatting mode."""
+        P = self._buildParser()
+        args = P.parse_args()
+        _logger.info(args)
+
+        if args.ohelp:
             _printOutlineHelp()
             sys.exit(0)
         #if
-        delattr(container, 'ohelp')
 
-        if container.a or (container.F is None and container.O is None):
-            setattr(container, 'action', 'a')
-        elif container.F is not None:
-            setattr(container, 'action', 'f')
-            setattr(container, 'lineWidth', container.F)
-        elif container.O is not None:
-            setattr(container, 'action', 'o')
-            setattr(container, 'lineWidth', container.O)
-        #elif
-        delattr(container, 'a')
-        delattr(container, 'F')
-        delattr(container, 'O')
+        def argError(option: str, action: str) -> None:
+            P.error(f"argument -{option}: not allowed with argument -{action}")
+        #argError
 
-        if container.action in ['f', 'o'] and container.lineWidth < 10:
+        width = args.O if args.O is not None else args.F
+        if width is not None and width < 10:
             P.error("LINE_WIDTH must be >= 10")
         #if
 
-        argError = lambda *opts: P.error("argument -%s: not allowed with argument -%s"
-                                         % opts)
-        if container.action in ['a', 'f']:
-            if container.processComments:
-                argError('m', container.action)
+        if args.O is not None:
+            if args.align is not None:
+                argError(args.align, 'O')
             #if
-            if container.printComments:
-                argError('p', container.action)
-            #if
-            if container.lvlWidth is not None:
-                argError('w', container.action)
-            #if
-            delattr(container, 'boldHeadings')
-        else: # A.action == 'o'
-            if container.align is not None:
-                argError(container.align, 'O')
-            #if
-            delattr(container, 'align')
-            if container.printComments:
-                container.processComments = True
-            #if
-            if container.lvlWidth is None:
-                container.lvlWidth = 4
-            #if
-            if container.lvlWidth < 0:
+            lvlWidth = 4 if args.lvlWidth is None else args.lvlWidth
+            if lvlWidth < 0:
                 P.error("LEVEL_WIDTH must be >= 0")
             #if
-        #else
-
-        if container.action in ['a', 'f']:
-            if container.align is None:
-                container.align = 'l'
-            #if
-            delattr(container, 'printComments')
-            delattr(container, 'processComments')
-            delattr(container, 'lvlWidth')
+            return OutlineConfig(lineWidth=args.O,
+                                 lvlWidth=lvlWidth,
+                                 processComments=args.processComments or args.printComments,
+                                 printComments=args.printComments,
+                                 boldHeadings=args.boldHeadings,
+                                 )
         #if
 
-        _logger.info(container)
+        action = 'f' if args.F is not None else 'a'
+        if args.processComments:
+            argError('m', action)
+        #if
+        if args.printComments:
+            argError('p', action)
+        #if
+        if args.lvlWidth is not None:
+            argError('w', action)
+        #if
 
-        return Args(**vars(container))
+        align: Alignment = args.align or 'l'
+        if args.F is not None:
+            return FillConfig(lineWidth=args.F, align=align)
+        #if
+        return AlignConfig(align=align)
     #parseCommandLine
 
 #CommandLineParser
