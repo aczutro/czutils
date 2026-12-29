@@ -16,6 +16,7 @@ command line terminal or the text editor.
 """
 from ..lib import czmath, cztext
 
+from enum import Enum, auto
 import re
 import sys
 from typing import Callable, TextIO
@@ -600,123 +601,7 @@ class Outliner:
 
         :param text: A string.
         """
-        h1Prefix = "* "
-        h2Prefix = "** "
-        h3Prefix = "*** "
-        commentPrefix = "#"
-        bulletPrefix = ("- ", "+ ", "-\t", "+\t")
-        lenBulletPrefix = 2
-        dictInfix = "[ \t]::[ \t]"
-
-        indIncCmd = ">>"
-        indDecCmd = "<<"
-        verbCmd = "##"
-
-        strip = lambda s : s.strip(' \t')
-
-        MODE_PAR, MODE_OL, MODE_UL, MODE_DL = range(4)
-
-        modeLambda = [ lambda p : self._par(p),
-                       lambda p : self.li(p),
-                       lambda p : self.li(p),
-                       lambda p : None
-                       ]
-        verb = False
-        par = []
-        previousEmpty = True
-        mode = MODE_PAR
-        def _addPar(m):
-            if par:
-                modeLambda[m](par)
-                par.clear()
-            #if
-        #_addPar
-
-        for line in text.splitlines():
-            if strip(line) == verbCmd:
-                if verb:
-                    verb = False
-                else:
-                    verb = True
-                    self._print("")
-                #else
-            elif verb:
-                self._print(self._indent + line)
-            else:
-                line = strip(line)
-                if not line:
-                    _addPar(mode)
-                    previousEmpty = True
-                elif line == indIncCmd:
-                    _addPar(mode)
-                    mode = MODE_PAR
-                    previousEmpty = False
-                    self.inc()
-                elif line == indDecCmd:
-                    _addPar(mode)
-                    mode = MODE_PAR
-                    previousEmpty = False
-                    self.dec()
-                elif line.startswith(h1Prefix):
-                    _addPar(mode)
-                    mode = MODE_PAR
-                    previousEmpty = False
-                    self.h1(line[len(h1Prefix):])
-                elif line.startswith(h2Prefix):
-                    _addPar(mode)
-                    mode = MODE_PAR
-                    previousEmpty = False
-                    self.h2(line[len(h2Prefix):])
-                elif line.startswith(h3Prefix):
-                    _addPar(mode)
-                    mode = MODE_PAR
-                    previousEmpty = False
-                    self.h3(line[len(h3Prefix):])
-                elif line.startswith(bulletPrefix):
-                    _addPar(mode)
-                    strippedLine = line[lenBulletPrefix:]
-                    match = re.search(dictInfix, strippedLine)
-                    if match is None:
-                        if mode != MODE_UL:
-                            mode = MODE_UL
-                            self.ul()
-                        #if
-                        par.append(strippedLine)
-                    else:
-                        if mode != MODE_DL:
-                            mode = MODE_DL
-                            self.dl()
-                        #if
-                        a, b = match.span()
-                        modeLambda[MODE_DL] = \
-                            lambda p : self.di(strippedLine[:a], p)
-                        par.append(strippedLine[b:])
-                    #else
-                    previousEmpty = False
-                elif line.startswith(self._numberPrefixes):
-                    _addPar(mode)
-                    dotIndex = line.find('.')
-                    if mode != MODE_OL:
-                        mode = MODE_OL
-                        self.ol(n=int(line[:dotIndex]))
-                    #if
-                    previousEmpty = False
-                    par.append(line[dotIndex + 1:])
-                elif self._processComments and line.startswith(commentPrefix):
-                    if self._printComments:
-                        self._print(line)
-                    #if
-                else:
-                    if previousEmpty:
-                        mode = MODE_PAR
-                    #if
-                    previousEmpty = False
-                    par.append(line)
-                #else
-            #else
-        #for
-
-        _addPar(mode)
+        _MarkupParser(self).parse(text)
     #write
 
 
@@ -733,6 +618,162 @@ class Outliner:
     #_par
 
 #Outliner
+
+
+_INDENT = ">>"
+_DEDENT = "<<"
+_VERBATIM = "##"
+_COMMENT = "#"
+_HEADINGS = ("* ", "** ", "*** ")
+_BULLETS = ("- ", "+ ", "-\t", "+\t")
+_DICT_SEPARATOR = re.compile(r"[ \t]::[ \t]")
+
+
+class _Mode(Enum):
+    PARAGRAPH = auto()
+    UNORDERED = auto()
+    ORDERED = auto()
+    DICTIONARY = auto()
+#_Mode
+
+
+class _MarkupParser:
+    """Interpret one call to Outliner.write, keeping layout on the Outliner."""
+
+    def __init__(self, outliner: Outliner):
+        self._outliner = outliner
+        self._mode = _Mode.PARAGRAPH
+        self._verbatim = False
+        self._lines: list[str] = []
+        self._key = ""
+    #__init__
+
+
+    def parse(self, text: str) -> None:
+        """Process commands in order, then emit the last paragraph or item."""
+        for line in text.splitlines():
+            self._parseLine(line)
+        #for
+        self._flush()
+    #parse
+
+
+    def _parseLine(self, raw: str) -> None:
+        line = raw.strip(" \t")
+        if line == _VERBATIM:
+            self._toggleVerbatim()
+        elif self._verbatim:
+            self._outliner._print(self._outliner._indent + raw)
+        elif not line:
+            self._flush()
+        elif line in (_INDENT, _DEDENT):
+            self._changeIndent(line)
+        elif line.startswith(_HEADINGS):
+            self._heading(line)
+        elif line.startswith(_BULLETS):
+            self._bullet(line[2:])
+        elif line.startswith(self._outliner._numberPrefixes):
+            self._numbered(line)
+        elif self._outliner._processComments and line.startswith(_COMMENT):
+            if self._outliner._printComments:
+                self._outliner._print(line)
+            #if
+        else:
+            self._text(line)
+        #else
+    #_parseLine
+
+
+    def _flush(self) -> None:
+        if not self._lines:
+            return
+        #if
+        text = " ".join(self._lines)
+        match self._mode:
+            case _Mode.PARAGRAPH:
+                self._outliner._par(text)
+            case _Mode.DICTIONARY:
+                self._outliner.di(self._key, text)
+            case _Mode.UNORDERED | _Mode.ORDERED:
+                self._outliner.li(text)
+        #match
+        self._lines.clear()
+    #_flush
+
+
+    def _startParagraph(self) -> None:
+        self._flush()
+        self._mode = _Mode.PARAGRAPH
+    #_startParagraph
+
+
+    def _text(self, line: str) -> None:
+        # A blank line keeps list numbering, but ends item continuation.
+        if not self._lines:
+            self._mode = _Mode.PARAGRAPH
+        #if
+        self._lines.append(line)
+    #_text
+
+
+    def _toggleVerbatim(self) -> None:
+        self._verbatim = not self._verbatim
+        if self._verbatim:
+            self._flush()
+            self._outliner._print("")
+        #if
+    #_toggleVerbatim
+
+
+    def _changeIndent(self, command: str) -> None:
+        self._startParagraph()
+        if command == _INDENT:
+            self._outliner.inc()
+        else:
+            self._outliner.dec()
+        #else
+    #_changeIndent
+
+
+    def _heading(self, line: str) -> None:
+        self._startParagraph()
+        marker, _, title = line.partition(" ")
+        headings = (self._outliner.h1, self._outliner.h2, self._outliner.h3)
+        headings[len(marker) - 1](title)
+    #_heading
+
+
+    def _bullet(self, text: str) -> None:
+        self._flush()
+        parts = _DICT_SEPARATOR.split(text, maxsplit=1)
+        if len(parts) == 2:
+            if self._mode != _Mode.DICTIONARY:
+                self._mode = _Mode.DICTIONARY
+                self._outliner.dl()
+            #if
+            self._key, description = parts
+            self._lines.append(description)
+        else:
+            if self._mode != _Mode.UNORDERED:
+                self._mode = _Mode.UNORDERED
+                self._outliner.ul()
+            #if
+            self._lines.append(text)
+        #else
+    #_bullet
+
+
+    def _numbered(self, line: str) -> None:
+        self._flush()
+        number, _, text = line.partition(".")
+        if self._mode != _Mode.ORDERED:
+            self._mode = _Mode.ORDERED
+            self._outliner.ol(n=int(number))
+        #if
+        self._lines.append(text)
+    #_numbered
+
+#_MarkupParser
 
 
 ### aczutro ###################################################################
