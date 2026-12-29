@@ -719,6 +719,7 @@ class _MarkupParser:
     def _toggleVerbatim(self) -> None:
         self._verbatim = not self._verbatim
         if self._verbatim:
+            self._flush()
             self._outliner._print("")
         #if
     #_toggleVerbatim
