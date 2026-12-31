@@ -74,10 +74,10 @@ class Style:
     ARABIC_BRACKET = lambda i : "%d)" % i
     ARABIC_SQUARE = lambda i : "[%d]" % i
 
-    ALPHA_DOT = lambda i : "%s." % chr(96 + i)
-    ALPHA_COLON = lambda i : "%s:" % chr(96 + i)
-    ALPHA_BRACKET = lambda i : "%s)" % chr(96 + i)
-    ALPHA_SQUARE = lambda i : "[%s]" % chr(96 + i)
+    ALPHA_DOT = lambda i : "%s." % _alpha(i)
+    ALPHA_COLON = lambda i : "%s:" % _alpha(i)
+    ALPHA_BRACKET = lambda i : "%s)" % _alpha(i)
+    ALPHA_SQUARE = lambda i : "[%s]" % _alpha(i)
 
     ROMAN_DOT = lambda i : "%s." % czmath.arabic2roman(i).lower()
     ROMAN_COLON = lambda i : "%s:" % czmath.arabic2roman(i).lower()
@@ -89,6 +89,17 @@ class Style:
     CAP_ROMAN_BRACKET = lambda i : "%s)" % czmath.arabic2roman(i)
     CAP_ROMAN_SQUARE = lambda i : "[%s]" % czmath.arabic2roman(i)
 #Style
+
+
+def _alpha(n: int) -> str:
+    """Continue alphabetic list labels past z with aa, ab, ..., az, ba."""
+    suffix = ""
+    while n > 26:
+        n, digit = divmod(n - 1, 26)
+        suffix = chr(ord("a") + digit) + suffix
+    #while
+    return chr(ord("a") + n - 1) + suffix
+#_alpha
 
 
 class Outliner:

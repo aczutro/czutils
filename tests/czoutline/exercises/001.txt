@@ -1,0 +1,7 @@
+$ python -c 'from czutils.lib.czoutline import Style as S; print(S.ALPHA_DOT(26), S.ALPHA_DOT(27), S.ALPHA_COLON(28), S.ALPHA_BRACKET(52), S.ALPHA_SQUARE(53), S.ALPHA_DOT(702), S.ALPHA_DOT(703))'
+--- exit
+0
+--- stdout
+z. aa. ab: az) [ba] zz. aaa.
+--- stderr
+--- tree
